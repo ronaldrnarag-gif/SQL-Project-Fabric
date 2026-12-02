@@ -20,7 +20,6 @@ and month = 'NOV'
 
 select distinct FinYear1, Month from 
 Fact_StockProgressionSku where FinYear1 = '2026-27'
-where 
 
 delete 
 from Fact_StockProgressionSku
@@ -28,8 +27,9 @@ where FinYear1 = '2026-27'
 and Month = 'Nov'
 
 
-
-
-select top 10 * from fact_inventory_with_provision_aging
+-- check if last month is now included.
+select DISTINCT finyear, month
+from fact_inventory_historical 
+where finyear = '2026-27'
 
 

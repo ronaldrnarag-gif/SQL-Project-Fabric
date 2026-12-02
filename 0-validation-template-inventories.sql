@@ -10,12 +10,12 @@ use AzadeaWarehouse
 
 -- update all variables
 declare @finyear as varchar(10)         = '2026-27'
-declare @monthperiod as varchar(10)     = 'Oct'
-declare @dateperiod as date             = '2026-10-31'
+declare @monthperiod as varchar(10)     = 'Nov'
+declare @dateperiod as date             = '2026-11-30'
 
 -- FACTINVENTORY
 ; with factinventory_agg as (
-    select upper(a.companyid) companyid, c.warehouseid warehouseid, a.apntprimaryvendorid_it vendorid, a.ltitemgroupid_it itemgroupid, 
+    select upper(a.companyid) companyid, c.warehouseid warehouseid, b.vendorid vendorid, a.ltitemgroupid_it itemgroupid, 
             b.hir1 department, b.hir2 subdepartment, b.hir3 class, b.hir4 subclass, 
             b.ltbrand brand, b.productid, 
             sum(a.netqty) netqty, sum(a.netcost) netcost,
@@ -33,7 +33,7 @@ declare @dateperiod as date             = '2026-10-31'
     and b.itemmodelgroup <> 'FIFO'
     and b.producttype = '0'
     -- and b.vendorgroup not in ('F','M')
-    group by upper(a.companyid) , c.warehouseid , a.apntprimaryvendorid_it , a.ltitemgroupid_it , 
+    group by upper(a.companyid) , c.warehouseid , b.vendorid , a.ltitemgroupid_it , 
             b.hir1 , b.hir2 , b.hir3 , b.hir4  , 
             b.ltbrand , b.productid
 ),
