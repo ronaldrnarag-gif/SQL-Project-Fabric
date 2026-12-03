@@ -1,7 +1,7 @@
 
 
 declare @finyear VARCHAR(10) = '2026-27'
-declare @monthperiod VARCHAR(10) = 'Oct'
+declare @monthperiod VARCHAR(10) = 'Nov'
  
 ; with factsalesnew_agg as (
     select a.finyear, a.month, a.company companyid, a.warehouseid, a.storetype, a.supplier vendorid, a.itemgroupname itemgroupid, b.itemmodelgroup, b.producttype, 
