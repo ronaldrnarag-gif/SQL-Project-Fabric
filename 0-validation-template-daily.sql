@@ -100,6 +100,18 @@ group by a.finyear, b.fiscalmonthno , a.month, a.dataareaid , a.refrecid
 order by 1, 2
 
 
+-- new fifo provision validation
+select 
+    sum(total_stk_qty) total_stk_qty,	sum(total_stk$) total_stk$,	sum(total_prov$) total_prov$,	sum(prov_fifo_usd) prov_fifo_usd
+from fact_inventory_with_provision_aging
+where 1=1
+    and ltitemgroupid_it_grouping = 'P'
+    and department <> 'SERVICES'
+    and company not in ('EGP','KWT','JOR')
+
+
+
+
 
 /*
 
@@ -158,3 +170,6 @@ order by a.datephysical desc
 
 
 -- add script for Margin % validation too
+
+
+

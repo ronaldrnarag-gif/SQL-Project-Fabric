@@ -1,4 +1,7 @@
 
+use Lakehouse_Presentation
+
+-- creates view table that can then be left joined with fact_inventory to complete stock and provision picture.
 
 ; WITH factfifo_agg_1 as (
         select 
@@ -6,8 +9,8 @@
             (a.qtyoh * a.ageindays) totaldays,
             (a.costoh*b.exchangeratenew) costoh_usd,
             (a.costprovision*b.exchangeratenew) costprovision_usd
-        from factfifoaging_historical a
-        left join dimexchangeratedwh b
+        from fifoaging_latest_newsolution_pnp_nov a
+        left join AzadeaWarehouse.dbo.dimexchangeratedwh b
             on upper(a.companyid)=upper(b.companyid)
 ),
 
@@ -60,3 +63,54 @@ select *,
     end stockbracketdescription_agg
 
 from factfifo_agg_3
+where productid = '1035460' 
+and companyid = 'QAT'
+
+use AzadeaWarehouse
+
+
+
+select *
+from factscrdwh
+where dataareaid = 'QAT'
+and itemid = '1035460'
+and finyear = '2026-27'
+and month = 'Nov'
+order by warehouse
+
+
+select * from fact_inventory_with_provision_aging
+where company = 'QAT'
+and productid = '1035460'
+order by warehouseid
+
+
+
+select sum(total_stk_qty) total_stk_qty, sum(total_stk) total_stk, sum(total_stk_it) total_stk_it
+from (
+    select *,
+        case 
+            when 
+            (sum(total_stk) over (partition by company, productkey order by company, productkey) /
+                nullif(sum(total_stk_qty) over (partition by company, productkey order by company, productkey),0)) = 0
+            then wac
+            else 
+                (sum(total_stk) over (partition by company, productkey order by company, productkey) /
+                    nullif(sum(total_stk_qty) over (partition by company, productkey order by company, productkey),0))
+        end wac2,
+        case 
+            when 
+                sum(total_stk_qty) over (partition by company, productkey order by company, productkey) = 0
+            then total_stk
+            else 
+                (sum(total_stk) over (partition by company, productkey order by company, productkey) /
+                    nullif(sum(total_stk_qty) over (partition by company, productkey order by company, productkey),0)) * total_stk_qty
+        end total_stk_it
+    from fact_inventory_with_provision_aging
+    where 1=1
+    and ltitemgroupid_it in ('I','N')
+    and department <> 'SERVICES'
+    and company not in ('EGP','JOR','KWT')
+) t
+
+
