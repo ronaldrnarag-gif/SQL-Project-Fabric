@@ -178,11 +178,6 @@ order by a.datephysical desc
 -- FIFO
 -- 
 
-
-
 -- add script for Margin % validation too
-
-
-
-
+-- add validation between factfifoaging_latest and factinventory_with_provision_aging
 
